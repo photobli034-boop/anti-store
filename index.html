@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="manifest" href="manifest.json" />
+  <title>ANTI STORE</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafd;
+      --surface-2: #eef3fc;
+      --ink: #1f1f1f;
+      --muted: #5f6368;
+      --primary: #0b57d0;
+      --primary-soft: #d3e3fd;
+      --nav-pill: #c2e7ff;
+      --border: #e0e3e7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-btn { display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; flex-shrink: 0; }
+    .search-pill { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--surface-2); border-radius: 999px; padding: 8px 14px; }
+    .search-pill input { width: 100%; border: 0; background: transparent; outline: none; font-size: 14px; color: var(--ink); }
+    .icon-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; font-size: 15px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 7px 12px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--primary-soft); border-color: transparent; color: #041e49; font-weight: 600; }
+    .section { padding: 8px 12px 14px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-title { margin: 0; font-size: 17px; font-weight: 700; }
+    .link-btn { background: none; border: 0; color: var(--primary); font-weight: 600; font-size: 13px; cursor: pointer; }
+    .hero-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+    .hero-card { flex: 0 0 88%; scroll-snap-align: start; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--bg); }
+    .hero-banner { position: relative; height: 175px; background: #111827 center/cover no-repeat; }
+    .hero-badge { position: absolute; top: 10px; right: 10px; background: rgba(17,17,17,0.82); color: #fff; font-size: 11px; padding: 4px 9px; border-radius: 999px; }
+    .hero-strip { background: var(--primary-soft); color: #041e49; font-size: 12px; padding: 6px 12px; font-weight: 600; }
+    .hero-footer { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+    .app-icon { width: 52px; height: 52px; border-radius: 13px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: var(--surface); }
+    .meta { flex: 1; min-width: 0; }
+    .app-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-sub { font-size: 12px; color: var(--muted); }
+    .install-btn { background: var(--primary); color: #fff; border: 0; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; min-width: 84px; }
+    .install-btn.installed { background: #137333; }
+    .install-btn.downloading { background: var(--primary-soft); color: #041e49; }
+    .list-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f4; }
+    .list-item:last-child { border-bottom: 0; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--border); padding: 6px 4px 10px; }
+    .nav-btn { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); cursor: pointer; }
+    .nav-pill { width: 54px; height: 30px; border-radius: 999px; display: grid; place-items: center; font-size: 16px; }
+    .nav-btn.active { color: var(--ink); font-weight: 700; }
+    .nav-btn.active .nav-pill { background: var(--nav-pill); }
+    .backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.45); display: none; align-items: flex-end; }
+    .backdrop.open { display: flex; }
+    .sheet { width: 100%; max-height: 88vh; overflow-y: auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 16px; }
+    .shots { display: flex; gap: 10px; overflow-x: auto; margin: 12px 0; }
+    .shots img { height: 150px; border-radius: 12px; border: 1px solid var(--border); object-fit: cover; }
+    .field { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="logo-btn" id="logoBtn" title="ANTI STORE">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="#e53935" d="M6 4l18 14L6 18z"/>
+        <path fill="#111111" d="M6 18l18 0L6 32z"/>
+        <path fill="#00c853" d="M24 18l8 0-26 14z"/>
+        <polygon points="10,11 19,18 10,25" fill="#ffffff" opacity="0.92"/>
+      </svg>
+    </button>
+    <div class="search-pill">
+      <span>🔍</span>
+      <input id="searchInput" type="search" placeholder="ابحث في ANTI STORE..." />
+    </div>
+    <button class="icon-btn" id="adminBtn" title="إضافة / تعديل">＋</button>
+    <button class="icon-btn" id="accountBtn" title="حساب Gmail">👤</button>
+  </header>
+
+  <div class="chips" id="chipsBar">
+    <button class="chip active" data-filter="all">الأكثر رواجاً</button>
+    <button class="chip" data-filter="games">ألعاب</button>
+    <button class="chip" data-filter="apps">تطبيقات</button>
+    <button class="chip" data-filter="mods">معدلة / خفيفة</button>
+  </div>
+
+  <main id="appView">
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">مقترحة لك</h2>
+        <button class="link-btn" id="exportJsonBtn">تصدير JSON</button>
+      </div>
+      <div class="hero-track" id="heroTrack"></div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title" id="listTitle">قائمة التطبيقات والألعاب</h2>
+      </div>
+      <div id="catalogList"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home"><span class="nav-pill">🎮</span><span>الألعاب</span></button>
+    <button class="nav-btn" data-tab="apps"><span class="nav-pill">⊞</span><span>التطبيقات</span></button>
+    <button class="nav-btn" data-tab="search"><span class="nav-pill">🔎</span><span>بحث</span></button>
+    <button class="nav-btn" data-tab="me"><span class="nav-pill">👤</span><span>أنت</span></button>
+  </nav>
+
+  <div class="backdrop" id="detailModal"><div class="sheet" id="detailSheet"></div></div>
+
+  <div class="backdrop" id="adminModal">
+    <div class="sheet">
+      <div class="section-head">
+        <h3 class="section-title">إضافة عنصر جديد لـ ANTI STORE</h3>
+        <button class="link-btn" onclick="closeModal('adminModal')">إغلاق</button>
+      </div>
+      <form id="addItemForm">
+        <input class="field" name="title" placeholder="اسم اللعبة أو التطبيق" required />
+        <input class="field" name="developer" placeholder="المطور / الفئة الفرعية" required />
+        <select class="field" name="type">
+          <option value="games">ألعاب</option>
+          <option value="apps">تطبيقات</option>
+          <option value="mods">معدلة / خفيفة</option>
+        </select>
+        <input class="field" name="size" placeholder="الحجم (مثال: 650 MB)" required />
+        <input class="field" name="icon" placeholder="رابط أيقونة (URL)" />
+        <input class="field" name="banner" placeholder="رابط صورة الغلاف (URL)" />
+        <input class="field" name="apkUrl" placeholder="رابط التحميل المباشر APK / XAPK (URL)" />
+        <textarea class="field" name="desc" rows="3" placeholder="وصف مختصر..."></textarea>
+        <button class="install-btn" type="submit" style="width:100%">حفظ في المتجر</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="backdrop" id="accountModal">
+    <div class="sheet">
+      <div class="section-head">
+        <h3 class="section-title">حساب Gmail (اختياري)</h3>
+        <button class="link-btn" onclick="closeModal('accountModal')">إغلاق</button>
+      </div>
+      <p class="app-sub">التحميل شغال بدون تسجيل؛ سجل بـ Gmail فقط إلا بغيتي تحفظ مكتبتك على هاد الجهاز.</p>
+      <input class="field" id="gmailInput" type="email" placeholder="example@gmail.com" />
+      <div class="row-actions">
+        <button class="install-btn" id="saveGmailBtn">حفظ الحساب</button>
+        <button class="chip" id="clearGmailBtn" type="button">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "anti_store_items_v1";
+    const USER_KEY = "anti_store_user_v1";
+    const INSTALLED_KEY = "anti_store_installed_v1";
+    const DEFAULT_ITEMS = [
+      {
+        id: "ff", title: "Free Fire", developer: "أكشن • باتل رويال", type: "games",
+        rating: "4.5 ★", size: "720 MB", downloads: "1B+", featured: true, badge: "رائج",
+        strip: "نسخة سريعة • تثبيت مباشر عبر الرابط المربوط",
+        icon: "https://placehold.co/128x128/111111/e53935?text=FF",
+        banner: "https://placehold.co/800x360/18181b/ffffff?text=FREE+FIRE+%7C+ANTI+STORE",
+        shots: ["https://placehold.co/420x240/1f2937/00c853?text=Shot+1", "https://placehold.co/420x240/111827/e53935?text=Shot+2"],
+        apkUrl: "", desc: "لعبة بقاء سريعة. أضف رابط APK المباشر من لوحة الإضافة لتفعيل التحميل الفعلي."
+      },
+      {
+        id: "pubg", title: "PUBG MOBILE", developer: "أكشن • تصويب", type: "games",
+        rating: "4.4 ★", size: "1.1 GB", downloads: "500M+", featured: true, badge: "موصى به",
+        strip: "إعدادات عالية • جاهز لربط ملف التثبيت",
+        icon: "https://placehold.co/128x128/111111/00c853?text=PUBG",
+        banner: "https://placehold.co/800x360/0f172a/f8fafc?text=PUBG+MOBILE+%7C+ANTI+STORE",
+        shots: ["https://placehold.co/420x240/0f172a/38bdf8?text=Lobby", "https://placehold.co/420x240/1e293b/facc15?text=Squad"],
+        apkUrl: "", desc: "تجربة قتال جماعي. اربط رابط التحميل المباشر من لوحة التحكم."
+      },
+      {
+        id: "capcut", title: "CapCut Editor", developer: "تحرير الفيديو • أدوات", type: "apps",
+        rating: "4.6 ★", size: "210 MB", downloads: "500M+", featured: false,
+        icon: "https://placehold.co/128x128/00c853/111111?text=CC",
+        banner: "https://placehold.co/800x360/111111/00c853?text=CAPCUT",
+        shots: ["https://placehold.co/420x240/18181b/ffffff?text=Timeline"],
+        apkUrl: "", desc: "مونتاج سريع للفيديوهات القصيرة والريلز."
+      }
+    ];
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_ITEMS;
+    let installed = new Set(JSON.parse(localStorage.getItem(INSTALLED_KEY) || "[]"));
+    let activeTab = "home", activeFilter = "all", searchQuery = "";
+    const progressMap = {};
+    const saveState = () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(INSTALLED_KEY, JSON.stringify([...installed]));
+    };
+    const closeModal = (id) => document.getElementById(id).classList.remove("open");
+    const openModal = (id) => document.getElementById(id).classList.add("open");
+    function startInstall(id) {
+      const item = items.find((x) => x.id === id);
+      if (!item) return;
+      if (installed.has(id)) { alert("فتح " + item.title); return; }
+      if (progressMap[id] !== undefined) return;
+      if (!item.apkUrl) alert("مازال ما كاينش رابط APK مباشر فـ هاد العنصر.");
+      progressMap[id] = 0; render();
+      const timer = setInterval(() => {
+        progressMap[id] += 20;
+        if (progressMap[id] >= 100) {
+          clearInterval(timer); delete progressMap[id]; installed.add(id); saveState();
+          if (item.apkUrl) {
+            const a = document.createElement("a"); a.href = item.apkUrl; a.download = ""; a.rel = "noopener";
+            document.body.appendChild(a); a.click(); a.remove();
+          }
+        }
+        render();
+      }, 220);
+    }
+    function renderButton(id) {
+      if (progressMap[id] !== undefined) return `<button class="install-btn downloading" disabled>${progressMap[id]}%</button>`;
+      if (installed.has(id)) return `<button class="install-btn installed" onclick="startInstall('${id}')">فتح</button>`;
+      return `<button class="install-btn" onclick="startInstall('${id}')">تثبيت</button>`;
+    }
+    function openDetail(id) {
+      const item = items.find((x) => x.id === id);
+      if (!item) return;
+      const shotsHtml = (item.shots || []).map((src) => `<img src="${src}" alt="${item.title}" />`).join("");
+      document.getElementById("detailSheet").innerHTML = `
+        <div class="section-head"><h3 class="section-title">${item.title}</h3><button class="link-btn" onclick="closeModal('detailModal')">إغلاق</button></div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <img class="app-icon" src="${item.icon}" alt="${item.title}" />
+          <div class="meta"><div class="app-sub">${item.developer}</div><div class="app-sub">${item.rating || "4.5 ★"} • ${item.size} • ${item.downloads || "جديد"}</div></div>
+          ${renderButton(item.id)}
+        </div>
+        <div class="shots">${shotsHtml}</div>
+        <p style="font-size:14px;line-height:1.6;margin:0">${item.desc || ""}</p>`;
+      openModal("detailModal");
+    }
+    function getFilteredItems() {
+      return items.filter((item) => {
+        const matchesTab = activeTab === "apps" ? item.type === "apps" : activeTab === "me" ? installed.has(item.id) : true;
+        const matchesFilter = activeFilter === "all" ? true : item.type === activeFilter;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch = !q || item.title.toLowerCase().includes(q) || item.developer.toLowerCase().includes(q);
+        return matchesTab && matchesFilter && matchesSearch;
+      });
+    }
+    function render() {
+      const heroItems = items.filter((x) => x.featured);
+      document.getElementById("heroTrack").innerHTML = heroItems.map((item) => `
+        <article class="hero-card">
+          <div class="hero-banner" style="background-image:url('${item.banner || item.icon}')" onclick="openDetail('${item.id}')">${item.badge ? `<span class="hero-badge">${item.badge}</span>` : ""}</div>
+          ${item.strip ? `<div class="hero-strip">${item.strip}</div>` : ""}
+          <div class="hero-footer">
+            <img class="app-icon" src="${item.icon}" alt="${item.title}" onclick="openDetail('${item.id}')" />
+            <div class="meta" onclick="openDetail('${item.id}')"><div class="app-name">${item.title}</div><div class="app-sub">${item.developer} • ${item.size}</div></div>
+            ${renderButton(item.id)}
+          </div>
+        </article>`).join("");
+      const list = getFilteredItems();
+      document.getElementById("listTitle").textContent = activeTab === "me" ? "مكتبتي (المثبتة)" : activeTab === "apps" ? "التطبيقات" : "قائمة التطبيقات والألعاب";
+      document.getElementById("catalogList").innerHTML = list.length ? list.map((item) => `
+        <div class="list-item">
+          <img class="app-icon" src="${item.icon}" alt="${item.title}" onclick="openDetail('${item.id}')" />
+          <div class="meta" onclick="openDetail('${item.id}')"><div class="app-name">${item.title}</div><div class="app-sub">${item.developer} • ${item.rating || "4.5 ★"} • ${item.size}</div></div>
+          ${renderButton(item.id)}
+        </div>`).join("") : `<p class="app-sub">لا توجد عناصر مطابقة حالياً.</p>`;
+    }
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; render(); });
+    document.getElementById("chipsBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip"); if (!btn) return;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active"); activeFilter = btn.dataset.filter; render();
+    });
+    document.querySelector(".bottom-nav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-btn"); if (!btn) return;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active"); activeTab = btn.dataset.tab;
+      if (activeTab === "search") document.getElementById("searchInput").focus();
+      render();
+    });
+    document.getElementById("adminBtn").addEventListener("click", () => openModal("adminModal"));
+    document.getElementById("accountBtn").addEventListener("click", () => {
+      document.getElementById("gmailInput").value = localStorage.getItem(USER_KEY) || ""; openModal("accountModal");
+    });
+    document.getElementById("saveGmailBtn").addEventListener("click", () => {
+      const val = document.getElementById("gmailInput").value.trim();
+      if (val) localStorage.setItem(USER_KEY, val); closeModal("accountModal");
+    });
+    document.getElementById("clearGmailBtn").addEventListener("click", () => {
+      localStorage.removeItem(USER_KEY); document.getElementById("gmailInput").value = ""; closeModal("accountModal");
+    });
+    document.getElementById("addItemForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const fd = new FormData(e.target); const id = "item_" + Date.now();
+      items.unshift({
+        id, title: fd.get("title"), developer: fd.get("developer"), type: fd.get("type"), size: fd.get("size"),
+        rating: "4.6 ★", downloads: "جديد", featured: true, badge: "مضاف",
+        icon: fd.get("icon") || "https://placehold.co/128x128/111111/ffffff?text=APP",
+        banner: fd.get("banner") || "https://placehold.co/800x360/111111/00c853?text=ANTI+STORE",
+        shots: [fd.get("banner") || "https://placehold.co/420x240/18181b/ffffff?text=Preview"],
+        apkUrl: fd.get("apkUrl") || "", desc: fd.get("desc") || ""
+      });
+      saveState(); e.target.reset(); closeModal("adminModal"); render();
+    });
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = "anti-store-items.json"; a.click(); URL.revokeObjectURL(url);
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+    render();
+  </script>
+</body>
+</html>
